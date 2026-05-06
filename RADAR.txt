@@ -1,0 +1,66 @@
+#include <Servo.h>
+
+// Pins
+const int trigPin = 9;
+const int echoPin = 10;
+const int servoPin = 6;
+
+Servo myServo;
+
+long duration;
+int distance;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  myServo.attach(servoPin);
+}
+
+void loop() {
+
+  // Sweep from 0 to 180 degrees
+  for (int i = 0; i <= 180; i++) {
+    myServo.write(i);
+    delay(15);
+
+    distance = calculateDistance();
+
+    Serial.print(i);       // angle
+    Serial.print(",");     
+    Serial.print(distance); // distance
+    Serial.print(".");
+  }
+
+  // Sweep back 180 to 0 degrees
+  for (int i = 180; i >= 0; i--) {
+    myServo.write(i);
+    delay(15);
+
+    distance = calculateDistance();
+
+    Serial.print(i);
+    Serial.print(",");
+    Serial.print(distance);
+    Serial.print(".");
+  }
+}
+
+// Function to calculate distance
+int calculateDistance() {
+
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  duration = pulseIn(echoPin, HIGH);
+
+  distance = duration * 0.034 / 2;
+
+  return distance;
+}
